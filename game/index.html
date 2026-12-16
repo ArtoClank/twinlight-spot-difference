@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twinlight — Spot the Difference</title>
+<meta name="description" content="The same place, twice — find what changed between the two lights. Four places, sixteen hunts, eight kinds of change.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='8' fill='%23c9502e'/%3E%3Ccircle cx='21' cy='16' r='8' fill='%232e7d6b' fill-opacity='0.75'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --ink:#2e2118; --paper:#fdf6e9; --card:#fffaf0; --accent:#c9502e;
+    --accent2:#2e7d6b; --gold:#e0a526; --line:#e5d3ae;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    font-family:Georgia,'Iowan Old Style','Times New Roman',serif; color:var(--ink);
+    background:
+      radial-gradient(1100px 600px at 18% -10%, #ffe9c4 0%, transparent 60%),
+      radial-gradient(900px 700px at 105% 110%, #ffd9b8 0%, transparent 55%),
+      linear-gradient(160deg,#f7e8cd,#efd9b4 55%,#e8cb9e);
+    padding:14px 18px 20px;
+  }
+  header{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;max-width:1560px;margin:0 auto}
+  h1{font-size:40px;margin:0;letter-spacing:.5px}
+  h1 .twin{color:var(--accent)} h1 .light{color:var(--accent2)}
+  .tagline{font-style:italic;color:#6e5136;font-size:16px}
+  .hud{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .pill{background:var(--card);border:2px solid var(--line);border-radius:999px;
+    padding:6px 16px;font-size:17px;box-shadow:0 2px 0 rgba(120,80,40,.18)}
+  .pill b{color:var(--accent);font-size:20px}
+  .pill.urgent{border-color:#c93a2e;color:#a52a20}
+  .pill.urgent b{color:#c93a2e}
+  main{max-width:1560px;margin:12px auto 0}
+  .scene-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:2px 2px 10px}
+  .scene-head h2{margin:0;font-size:26px}
+  .scene-head .where{font-style:italic;color:#6e5136}
+  .remain{margin-left:auto;font-size:19px;background:var(--ink);color:#ffe9c4;
+    border-radius:999px;padding:6px 18px}
+  .remain b{color:#ffd166;font-size:22px}
+  .stage{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .frame{position:relative;background:var(--card);border:3px solid #b5834d;border-radius:14px;
+    padding:10px;box-shadow:0 10px 28px rgba(90,55,20,.28), inset 0 0 0 2px #fff}
+  .frame .cap{position:absolute;top:-14px;left:18px;background:var(--accent);color:#fff8ec;
+    font-size:14px;letter-spacing:2px;padding:3px 14px;border-radius:999px;z-index:3}
+  .frame.b .cap{background:var(--accent2)}
+  .frame canvas{display:block;width:100%;height:auto;border-radius:8px;cursor:crosshair}
+  .frame.shake{animation:shake .32s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}55%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
+  .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+  button{font:inherit;font-size:16px;background:var(--card);color:var(--ink);
+    border:2px solid #b5834d;border-radius:999px;padding:8px 20px;cursor:pointer;
+    box-shadow:0 3px 0 rgba(120,80,40,.35)}
+  button:hover{background:#fff2d9} button:active{transform:translateY(2px);box-shadow:none}
+  button.primary{background:var(--accent);border-color:#9e3c20;color:#fff8ec}
+  button.on{background:var(--accent2);border-color:#1f5a4d;color:#fff8ec}
+  button:disabled{opacity:.45;cursor:default}
+  .toast{min-height:30px;font-size:18px;font-style:italic;color:#5a4028;margin-top:12px;text-align:center}
+  .toast b{color:var(--accent);font-style:normal}
+  .keys{text-align:center;color:#8a6a4a;font-size:13.5px;margin-top:6px}
+  .overlay{position:fixed;inset:0;background:rgba(46,30,16,.55);display:none;
+    align-items:center;justify-content:center;z-index:10;padding:20px}
+  .overlay.show{display:flex}
+  .sheet{background:var(--paper);border:3px solid #b5834d;border-radius:18px;max-width:640px;width:100%;
+    padding:28px 34px;box-shadow:0 24px 60px rgba(40,20,5,.45);text-align:center;max-height:92vh;overflow:auto}
+  .sheet h2{margin:0 0 6px;font-size:32px}
+  .sheet p{margin:8px 0;font-size:17px;line-height:1.45}
+  .stars{font-size:44px;letter-spacing:8px;color:var(--gold);text-shadow:0 2px 0 rgba(120,80,0,.3)}
+  .stars .off{color:#d8c49a}
+  .levels{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+  .levels button{border-radius:12px;padding:10px 4px;font-size:15px;line-height:1.35}
+  .levels .st{color:var(--gold);font-size:14px;letter-spacing:2px}
+  .modes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+  .sheet .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+  #status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  @media (max-width:900px){ .stage{grid-template-columns:1fr} h1{font-size:32px} }
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="twin">Twin</span><span class="light">light</span></h1>
+  <div class="tagline">the same place, twice — find what changed between the two lights</div>
+  <div class="hud">
+    <div class="pill" id="pill-level">Level <b>1</b></div>
+    <div class="pill" id="pill-score">Score <b>0</b></div>
+    <div class="pill" id="pill-streak">Streak <b>0</b></div>
+    <div class="pill" id="pill-time">Time <b>0:00</b></div>
+  </div>
+</header>
+<main>
+  <div class="scene-head">
+    <h2 id="scene-name">The Glasshouse at Dawn</h2>
+    <span class="where" id="scene-tag"></span>
+    <div class="remain" id="remain"><b>5</b> differences remain</div>
+  </div>
+  <div class="stage">
+    <div class="frame a" id="frame-a"><span class="cap">FIRST LIGHT</span><canvas id="pic-a" width="800" height="600"></canvas></div>
+    <div class="frame b" id="frame-b"><span class="cap">SECOND LIGHT</span><canvas id="pic-b" width="800" height="600"></canvas></div>
+  </div>
+  <div class="toast" id="toast">Click a difference in either picture.</div>
+  <div class="bar">
+    <button id="btn-hint">Hint (−60)</button>
+    <button id="btn-lens">Magnifier</button>
+    <button id="btn-mode">Mode: Campaign</button>
+    <button id="btn-levels">Levels</button>
+    <button id="btn-restart">Restart</button>
+    <button id="btn-pause">Pause</button>
+    <button id="btn-sound">Sound: on</button>
+    <button id="btn-help">How to play</button>
+  </div>
+  <div class="keys">Mouse: click a difference · Arrows move the ring, Enter guesses, Tab swaps picture ·
+    H hint · L magnifier · P pause · R restart · M mute</div>
+</main>
+
+<div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
